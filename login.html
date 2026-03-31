@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRIJAVA | F1 BLOG RS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto:ital,wght@0,400;1,700&display=swap');
+        body { background: #050505; color: white; font-family: 'Roboto', sans-serif; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .text-blue { color: #007bff !important; }
+        .italic { font-style: italic; }
+        .auth-card { background: #0f0f0f; border: 2px solid #007bff; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 0 20px rgba(0, 123, 255, 0.2); }
+        .form-control { background: #000; border: 1px solid #333; color: white; padding: 12px; }
+        .form-control:focus { background: #000; color: white; border-color: #007bff; box-shadow: none; }
+        .btn-outline-f1 { border: 2px solid #007bff; color: white; font-weight: bold; text-transform: uppercase; padding: 12px; transition: 0.3s; }
+        .btn-outline-f1:hover { background: #007bff; color: white; }
+    </style>
+</head>
+<body>
+    <div class="auth-card p-4">
+        <div class="text-center mb-4">
+            <img src="assets/img/logo4.png" alt="Logo" height="50" class="mb-2">
+            <h4 class="fw-bold text-blue italic" style="font-family: 'Orbitron';">PRIJAVA</h4>
+        </div>
+        <form onsubmit="prijava(event)">
+            <div class="mb-3">
+                <input type="email" id="login-email" class="form-control" placeholder="Email" required>
+            </div>
+            <div class="mb-3">
+                <input type="password" id="login-pass" class="form-control" placeholder="Lozinka" required>
+            </div>
+            <button type="submit" class="btn btn-outline-f1 w-100 italic">ULAZ U GARAŽU 🏎️</button>
+        </form>
+        <div class="mt-4 text-center">
+            <a href="forgot-password.html" class="text-white-50 small d-block mb-2">Zaboravio si lozinku?</a>
+            <span class="text-white-50 small">Nemaš nalog?</span> 
+            <a href="register.html" class="text-blue text-decoration-none small fw-bold">REGISTRUJ SE</a>
+        </div>
+    </div>
+    <script src="assets/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+/* CENTRALNA KONFIGURACIJA BOJA */
+:root {
+    --f1-main: #007bff; /* Fabrička plava */
+}
+
+/* SVI TEKSTOVI I NASLOVI */
+h1, h2, h3, h4, h5, h6, 
+.text-blue, 
+.nav-link.active, 
+.nav-link-f1.active,
+.nav-link:hover,
+#korisnik-ime,
+.orbitron { 
+    color: var(--f1-main) !important; 
+    transition: 0.3s ease;
+}
+
+/* SVI BORDERI I LINIJE */
+.navbar-f1 { border-bottom: 2px solid var(--f1-main) !important; }
+.footer-f1, footer { border-top: 2px solid var(--f1-main) !important; }
+.blog-card, .card, .track-card { border-left: 5px solid var(--f1-main) !important; }
+
+/* DUGMIĆI */
+.btn-f1-auth { 
+    border: 2px solid var(--f1-main) !important; 
+    color: white !important;
+}
+.btn-f1-auth:hover { 
+    background: var(--f1-main) !important; 
+    box-shadow: 0 0 15px var(--f1-main);
+    color: white !important; 
+}
+
+/* SCROLLBAR ZA TABELU */
+#standings-list::-webkit-scrollbar-thumb {
+    background: var(--f1-main) !important;
+}
+/* Forsiranje fonta za celu navigaciju */
+.navbar-f1 .nav-link-f1 {
+    font-family: 'Orbitron', sans-serif !important; /* Promeni u 'Roboto' ako želiš obična slova */
+    font-size: 0.9rem; /* Veličina slova */
+    letter-spacing: 1px; /* Razmak između slova za lepši izgled */
+    text-transform: uppercase; /* Sva velika slova */
+    font-weight: 700; /* Podebljana slova */
+}
+
+/* Font za logo (ime sajta) */
+.navbar-brand span {
+    font-family: 'Orbitron', sans-serif !important;
+    letter-spacing: 2px;
+}

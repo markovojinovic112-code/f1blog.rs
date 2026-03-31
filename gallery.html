@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="assets/img/logo4.png?v=1.1">
+    <script src="assets/js/global-theme.js"></script>
+    
+    <script>
+        (function() {
+            const savedColor = localStorage.getItem('f1_selected_color');
+            if (savedColor) {
+                document.documentElement.style.setProperty('--f1-main', savedColor);
+            }
+        })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:ital,wght@0,400;1,700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <title>LIVE CENTER | F1 BLOG RS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:ital,wght@0,400;1,700&display=swap');
+        body { background: #050505; color: white; font-family: 'Roboto', sans-serif; }
+        
+        .text-blue { color: var(--f1-main) !important; }
+        .italic { font-style: italic; }
+
+        /* Admin Panel */
+        .admin-panel { background: #111; border: 2px dashed var(--f1-main); border-radius: 15px; padding: 20px; margin-bottom: 30px; }
+        
+        /* Video Sekcija */
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 15px; border: 2px solid #222; background: #000; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        /* Chat Sekcija */
+        .chat-container { background: #0f0f0f; border-radius: 15px; border: 1px solid #222; height: 500px; display: flex; flex-direction: column; }
+        #chat-box { flex-grow: 1; overflow-y: auto; padding: 15px; }
+        
+        /* Zaključan Chat Stil */
+        .chat-locked { opacity: 0.5; filter: blur(1px); pointer-events: none; }
+        .lock-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; background: rgba(0,0,0,0.8); padding: 10px 20px; border-radius: 10px; border: 1px solid var(--f1-main); display: none; text-align: center; width: 80%; }
+        .is-locked .lock-overlay { display: block; }
+
+        .btn-admin { border: 1px solid var(--f1-main); color: white; font-weight: bold; font-size: 0.8rem; }
+        .btn-admin:hover { background: var(--f1-main); }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-f1 sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="index.html">
+            <img src="assets/img/logo4.png" alt="Logo" height="35" class="me-2">
+            <span class="fw-bold text-blue italic">F1 BLOG RS</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#f1NavMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="f1NavMain">
+            <ul class="navbar-nav ms-auto text-center">
+                <li class="nav-item"><a class="nav-link nav-link-f1" href="index.html">POČETNA</a></li>
+                <li class="nav-item"><a class="nav-link nav-link-f1" href="blog.html">BLOG & MIMOVY</a></li>
+                <li class="nav-item"><a class="nav-link nav-link-f1" href="paddock.html">PADDOCK HUB</a></li>
+                <li class="nav-item"><a class="nav-link nav-link-f1 active" href="gallery.html"><span id="nav-live-dot" class="live-dot">●</span> LIVE CENTER</a></li>
+            </ul>
+            <div id="auth-section" class="text-center mt-2 mt-lg-0"></div>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4">
+    <div id="admin-panel" class="admin-panel d-none shadow-lg">
+        <h6 class="text-blue fw-bold italic mb-3 text-uppercase">🛠️ Kontrolna Tabla Prenosa</h6>
+        <div class="row g-2">
+            <div class="col-md-4">
+                <input type="text" id="new-video-id" class="form-control bg-black text-white border-secondary mb-2" placeholder="Live Video ID ili Link">
+                <button onclick="postaviLive()" class="btn btn-admin w-100 italic">🔴 POSTAVI LIVE & OTKLJUČAJ CHAT</button>
+            </div>
+            <div class="col-md-4">
+                <input type="text" id="new-high-id" class="form-control bg-black text-white border-secondary mb-2" placeholder="Highlights ID ili Link">
+                <button onclick="postaviHigh()" class="btn btn-admin w-100 italic">🎬 POSTAVI HIGHLIGHTS</button>
+            </div>
+            <div class="col-md-4">
+                <input type="text" id="new-audio-url" class="form-control bg-black text-white border-secondary mb-2" placeholder="Audio Stream URL">
+                <button onclick="postaviAudio()" class="btn btn-admin w-100 italic">📻 POSTAVI AUDIO PRENOS</button>
+            </div>
+        </div>
+        <div class="mt-2 text-center">
+            <button onclick="obrisiSve()" class="btn btn-sm btn-outline-danger italic">RESETUJ SVE (ZAKLJUČAJ CHAT)</button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="video-container shadow-lg mb-3">
+                <iframe id="main-video" src="" frameborder="0" allowfullscreen></iframe>
+            </div>
+            <div class="d-flex justify-content-between align-items-center bg-dark p-3 rounded-4 border border-secondary">
+                <div>
+                    <h5 id="live-naslov" class="text-white fw-bold italic mb-0">SAČEKAJTE POČETAK PRENOSA...</h5>
+                    <p class="small text-white-50 mb-0">Uživajte u trkačkom vikendu.</p>
+                </div>
+                <div id="audio-player-container">
+                    <audio id="main-audio" controls style="height: 30px;"></audio>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="chat-container position-relative shadow" id="chat-wrapper">
+                <div class="lock-overlay italic fw-bold text-blue">CHAT JE ZAKLJUČAN DOK NE POČNE LIVE</div>
+                
+                <div class="p-3 border-bottom border-secondary d-flex justify-content-between">
+                    <span class="fw-bold italic text-blue">PADDOCK CHAT 💬</span>
+                    <span id="chat-status" class="badge bg-danger">OFFLINE</span>
+                </div>
+                
+                <div id="chat-box" class="chat-locked">
+                    </div>
+
+                <div class="p-3 border-top border-secondary chat-locked" id="chat-form-area">
+                    <form onsubmit="posaljiLivePoruku(event)" class="d-flex gap-2">
+                        <input type="text" id="live-chat-input" class="form-control bg-black text-white border-secondary" placeholder="Napiši nešto...">
+                        <button type="submit" class="btn btn-primary bg-blue border-0">🚀</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/live-hub.js"></script>
+<script src="assets/js/global-theme.js"></script>
+
+<script>
+    // Pomoćna funkcija za izvlačenje ID-a (da dugmići rade i bez učitavanja live-hub.js)
+    function ocistiID(input) {
+        if (!input) return "";
+        if (input.includes('v=')) return input.split('v=')[1].split('&')[0];
+        if (input.includes('be/')) return input.split('be/')[1].split('?')[0];
+        return input.trim();
+    }
+
+    function postaviLive() {
+        const val = document.getElementById('new-video-id').value;
+        if(!val) return alert("Unesi link!");
+        let id = ocistiID(val);
+        
+        let config = JSON.parse(localStorage.getItem('f1_live_config')) || {v:"", a:"", h:""};
+        config.v = `https://www.youtube.com/embed/${id}`;
+        localStorage.setItem('f1_live_config', JSON.stringify(config));
+        
+        alert("Live prenos postavljen! Chat je otključan.");
+        window.location.reload();
+    }
+
+    function postaviHigh() {
+        const val = document.getElementById('new-high-id').value;
+        if(!val) return alert("Unesi link!");
+        let id = ocistiID(val);
+        
+        let config = JSON.parse(localStorage.getItem('f1_live_config')) || {v:"", a:"", h:""};
+        config.h = `https://www.youtube.com/embed/${id}`;
+        localStorage.setItem('f1_live_config', JSON.stringify(config));
+        
+        alert("Highlights video postavljen!");
+        window.location.reload();
+    }
+
+    function postaviAudio() {
+        const url = document.getElementById('new-audio-url').value;
+        if(!url) return alert("Unesi URL!");
+        
+        let config = JSON.parse(localStorage.getItem('f1_live_config')) || {v:"", a:"", h:""};
+        config.a = url;
+        localStorage.setItem('f1_live_config', JSON.stringify(config));
+        
+        alert("Audio prenos postavljen!");
+        window.location.reload();
+    }
+
+    function obrisiSve() {
+        if(confirm("Da li želiš da obrišeš sve linkove i zaključaš chat?")) {
+            localStorage.removeItem('f1_live_config');
+            window.location.reload();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const config = JSON.parse(localStorage.getItem('f1_live_config'));
+        const chatBox = document.getElementById('chat-box');
+        const chatForm = document.getElementById('chat-form-area');
+        const chatWrapper = document.getElementById('chat-wrapper');
+        const chatStatus = document.getElementById('chat-status');
+        const naslov = document.getElementById('live-naslov');
+
+        if (config && config.v && config.v.trim() !== "") {
+            chatBox.classList.remove('chat-locked');
+            chatForm.classList.remove('chat-locked');
+            chatWrapper.classList.remove('is-locked');
+            chatStatus.innerText = "LIVE";
+            chatStatus.classList.replace('bg-danger', 'bg-success');
+            naslov.innerText = "TRKA JE U TOKU 🏎️";
+        } else {
+            chatWrapper.classList.add('is-locked');
+        }
+    });
+</script>
+
+</body>
+<footer class="footer-f1">
+        <div class="container py-4">
+            <div class="row align-items-center g-4 text-center text-md-start">
+                <div class="col-md-4">
+                    <img src="assets/img/logo4.png" alt="Logo Footer" height="30" class="mb-2">
+                    <h6 class="text-blue fw-bold italic text-uppercase mb-1">F1 BLOG RS</h6>
+                    <p class="text-white-50 small italic mb-0">Najbrži krug na srpskom internetu.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="d-flex justify-content-center align-items-center gap-3 mb-2">
+                        <a href="https://www.instagram.com/f1blog.rs/" target="_blank" class="text-white text-decoration-none small fw-bold italic footer-link-item">INSTAGRAM</a>
+                        <span class="text-secondary">|</span>
+                        <a href="mailto:f1blog.rs@gmail.com" class="text-white text-decoration-none small fw-bold italic footer-link-item">KONTAKT</a>
+                    </div>
+                    <div class="footer-links">
+                        <a href="index.html" class="text-white-50 text-decoration-none mx-1 small">Početna</a>
+                        <a href="blog.html" class="text-white-50 text-decoration-none mx-1 small">Blog</a>
+                        <a href="gallery.html" class="text-white-50 text-decoration-none mx-1 small">Live</a>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <p class="small text-white-50 mb-0 italic">© 2026 F1 BLOG RS.</p>
+                    <p class="text-blue fw-bold italic mb-0" style="font-size: 0.7rem;">ADMIN: Marko Vojinović</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</html>
